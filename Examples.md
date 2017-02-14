@@ -110,7 +110,7 @@ for row in deletes:
 ```
 
 # Delete all the records in an app
-```
+```py
 import sys
 from fulcrum import Fulcrum
 
