@@ -77,7 +77,7 @@ for row in updates:
     print 'Record ' + row[0] + ' successfully updated!'
 ```
 
-# Delete records from CSV file
+# Delete records based on CSV file
 ```py
 import csv
 from fulcrum import Fulcrum
@@ -107,4 +107,32 @@ for row in deletes:
         continue
 
     print('record ' + record_id + ' successfully deleted!')
+```
+
+# Delete all the records in an app
+```
+import sys
+from fulcrum import Fulcrum
+
+api_key = 'your-api-key'
+form_id = 'your-form-id'
+
+if api_key == '' or api_key == 'your-api-key' or form_id == '' or form_id == 'your-form-id':
+    sys.exit('api_key and form_id are required!')
+
+fulcrum = Fulcrum(key=api_key)
+form = fulcrum.forms.find(form_id)
+form_name = form['form']['name']
+records = fulcrum.records.search(url_params={'form_id': form_id})
+total_count = str(records['total_count'])
+
+confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + total_count + ' records from the ' + form_name + ' app? (y)es or (n)o: ')
+
+if confirm == 'yes' or confirm == 'y':
+    for record in records['records']:
+        #print record['id']
+        fulcrum.records.delete(record['id'])
+    print 'Permenantly deleted ' + total_count + ' records!'
+elif confirm == 'no' or confirm == 'n':
+    print 'No records have been deleted!'
 ```
