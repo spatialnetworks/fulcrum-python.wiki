@@ -136,3 +136,35 @@ if confirm == 'yes' or confirm == 'y':
 elif confirm == 'no' or confirm == 'n':
     print 'No records have been deleted!'
 ```
+
+# Download all videos for a specified form (with tracks)
+```py
+import sys
+from fulcrum import Fulcrum
+
+api_key = raw_input('api_key:')
+form_id = raw_input('form_id:')
+
+if api_key == '' or form_id == '':
+    sys.exit('api_key and form_id are required!')
+
+fulcrum = Fulcrum(key=api_key)
+videos = fulcrum.videos.search(url_params={'form_id': form_id})
+
+for (index, item) in enumerate(videos['videos']):
+    id = item['access_key']
+    video = fulcrum.videos.media(id, 'small')
+
+    with open('{}_small.mp4'.format(id), 'wb') as f:
+        f.write(video)
+
+    print 'Downloaded {}.mp4'.format(id)
+
+    if item['track']:
+        track = fulcrum.videos.track(id, 'geojson')
+
+        with open('{}.geojson'.format(id), 'w') as f:
+            f.write(track)
+
+        print 'Downloaded {}.geojson'.format(id)
+```
