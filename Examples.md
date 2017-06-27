@@ -168,3 +168,36 @@ for (index, item) in enumerate(videos['videos']):
 
         print 'Downloaded {}.geojson'.format(id)
 ```
+
+# Deletes all of the records associated with a changeset
+```py
+import sys, argparse
+from fulcrum import Fulcrum
+
+parser = argparse.ArgumentParser(description='This program takes a changeset and deletes all of the records. Use with extreme caution!')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-f','--form', help='Form ID', required=True)
+parser.add_argument('-c','--changeset', help='Changeset ID', required=True)
+args = vars(parser.parse_args())
+
+fulcrum = Fulcrum(key=args['token'])
+form = fulcrum.forms.find(args['form'])
+form_name = form['form']['name']
+changeset = fulcrum.changesets.find(args['changeset'])
+closed_by = changeset['changeset']['closed_by']
+closed_at = changeset['changeset']['closed_at']
+records = fulcrum.records.search(url_params={'form_id': args['form'], 'changeset_id': args['changeset'], 'per_page': '10000'})
+total_count = str(records['total_count'])
+
+confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + total_count + ' records in the ' + form_name + ' app, which were changed by ' + closed_by + ' on ' + closed_at + ' by changeset ' + args['changeset'] + '? (y)es or (n)o: ')
+
+if confirm == 'yes' or confirm == 'y':
+    index = 1
+    for record in records['records']:
+        print 'Deleting record: ' + record['id'] + '(' + str(index) + '/' + total_count + ')'
+        fulcrum.records.delete(record['id'])
+        index += 1
+    print 'Permenantly deleted ' + total_count + ' records in the ' + form_name + ' app from changeset ' + args['changeset'] + '!'
+elif confirm == 'no' or confirm == 'n':
+    print 'No records have been deleted!'
+```
