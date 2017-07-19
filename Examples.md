@@ -201,3 +201,29 @@ if confirm == 'yes' or confirm == 'y':
 elif confirm == 'no' or confirm == 'n':
     print 'No records have been deleted!'
 ```
+
+# Query records to delete (requires Query API access)
+```py
+import urllib2
+import json
+from fulcrum import Fulcrum
+from fulcrum.exceptions import NotFoundException
+
+api_key = 'your-api-key'
+fulcrum = Fulcrum(key=api_key)
+
+query = 'SELECT _record_id FROM "Hydrant Inspections" WHERE _status = \'Saved\''
+url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+api_key+'&q='+urllib2.quote(query)
+response = urllib2.urlopen(url)
+records = json.load(response)
+
+for row in records['rows']:
+    # print row['_record_id']
+    try:
+        fulcrum.records.delete(row['_record_id'])
+    except NotFoundException:
+        print('No record found with id ' + row['_record_id'])
+        continue
+
+    print('record ' + row['_record_id'] + ' successfully deleted!')
+```
