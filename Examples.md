@@ -139,34 +139,40 @@ elif confirm == 'no' or confirm == 'n':
 
 # Download all videos for a specified form (with tracks)
 ```py
-import sys
+import sys, argparse
 from fulcrum import Fulcrum
 
-api_key = raw_input('api_key:')
-form_id = raw_input('form_id:')
+parser = argparse.ArgumentParser(description='This program downloads videos and tracks for a specified Fulcrum form.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-f','--form', help='Form ID', required=True)
+args = vars(parser.parse_args())
 
-if api_key == '' or form_id == '':
-    sys.exit('api_key and form_id are required!')
+fulcrum = Fulcrum(key=args['token'])
+form_id = args['form']
 
-fulcrum = Fulcrum(key=api_key)
 videos = fulcrum.videos.search(url_params={'form_id': form_id})
 
 for (index, item) in enumerate(videos['videos']):
     id = item['access_key']
-    video = fulcrum.videos.media(id, 'small')
 
-    with open('{}_small.mp4'.format(id), 'wb') as f:
-        f.write(video)
+    if item['processed']:
+        video = fulcrum.videos.media(id, 'original')
 
-    print 'Downloaded {}.mp4'.format(id)
+        with open('{}.mp4'.format(id), 'wb') as f:
+            f.write(video)
 
-    if item['track']:
-        track = fulcrum.videos.track(id, 'geojson')
+        print 'Downloaded {}.mp4'.format(id)
 
-        with open('{}.geojson'.format(id), 'w') as f:
-            f.write(track)
+        if item['track']:
+            track = fulcrum.videos.track(id, 'geojson')
 
-        print 'Downloaded {}.geojson'.format(id)
+            with open('{}.geojson'.format(id), 'w') as f:
+                f.write(track)
+
+            print 'Downloaded {}.geojson'.format(id)
+
+    else:
+        print 'Video ' + id + ' not processed.'
 ```
 
 # Deletes all of the records associated with a changeset
