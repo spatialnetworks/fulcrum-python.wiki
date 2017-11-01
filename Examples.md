@@ -79,13 +79,17 @@ for row in updates:
 
 # Delete records based on CSV file
 ```py
-import csv
+import csv, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
-api_key = 'your_api_key'
-fulcrum = Fulcrum(key=api_key)
-deletes = csv.reader(open('records-to-delete.csv'), delimiter=',')
+parser = argparse.ArgumentParser(description='This program deletes Fulcrum records specified by record ID in the first column of a CSV file.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-f','--file', help='CSV file', required=True)
+args = vars(parser.parse_args())
+
+fulcrum = Fulcrum(key=args['token'])
+deletes = csv.reader(open(args['file']), delimiter=',')
 
 #### CSV format ###
 #fulcrum_id
