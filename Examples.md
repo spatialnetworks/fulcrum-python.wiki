@@ -83,34 +83,47 @@ import csv, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
-parser = argparse.ArgumentParser(description='This program deletes Fulcrum records specified by record ID in the first column of a CSV file.')
+parser = argparse.ArgumentParser(description='This program deletes Fulcrum records specified by record ID in the first column of a CSV file. The CSV file should have a header row but the column name is not important.')
 parser.add_argument('-t','--token', help='API token', required=True)
 parser.add_argument('-f','--file', help='CSV file', required=True)
 args = vars(parser.parse_args())
 
 fulcrum = Fulcrum(key=args['token'])
-deletes = csv.reader(open(args['file']), delimiter=',')
-
-#### CSV format ###
-#fulcrum_id
-#d59139d1-9551-4e59-a1eb-8fa29323850f
+f = open(args['file'], 'r')
+deletes = csv.reader(f, delimiter=',')
 
 # Skip the file header in csv
 next(deletes, None)
 
-# Loop through rows in csv
-for row in deletes:
-    # First column must contain fulcrum_id
-    record_id = row[0]
+# Get a total record count
+total = sum(1 for row in deletes)
 
-    # Try to delete record, but continue looping if not found
-    try:
-        fulcrum.records.delete(record_id)
-    except NotFoundException:
-        print('No record found with id ' + record_id)
-        continue
+# Back to the top of the file and skip header
+f.seek(0)
+next(deletes, None)
 
-    print('record ' + record_id + ' successfully deleted!')
+def deleteRecords():
+    # Loop through rows in csv
+    for count, row in enumerate(deletes):
+       # First column must contain Fulcrum record ID
+       record_id = row[0]
+
+       # Try to delete record, but continue if not found
+       try:
+           fulcrum.records.delete(record_id)
+       except NotFoundException:
+           print('No record found with id ' + record_id)
+           continue
+
+       print('deleted ' + record_id + ' ('+ format(count+1, ',') + '/' + format(total, ',') + ')')
+    print('finished!')
+
+confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + format(total, ',') + ' records? (y)es or (n)o: ')
+
+if confirm == 'yes' or confirm == 'y':
+    deleteRecords()
+elif confirm == 'no' or confirm == 'n':
+    print 'No records have been deleted!'
 ```
 
 # Delete all the records in an app
