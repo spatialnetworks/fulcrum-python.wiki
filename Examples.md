@@ -226,17 +226,19 @@ elif confirm == 'no' or confirm == 'n':
 ```
 
 # Query records to delete (requires Query API access)
+Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT * FROM \"My App\" WHERE _status = 'Good'"`
 ```py
-import urllib2
-import json
+import urllib2, json, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
-api_key = 'your-api-key'
-fulcrum = Fulcrum(key=api_key)
+parser = argparse.ArgumentParser(description='This program deletes Fulcrum records from a Query API result.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-q','--query', help='Query', required=True)
 
-query = 'SELECT _record_id FROM "Hydrant Inspections" WHERE _status = \'Saved\''
-url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+api_key+'&q='+urllib2.quote(query)
+args = vars(parser.parse_args())
+fulcrum = Fulcrum(key=args['token'])
+url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+urllib2.quote(args['query'])
 response = urllib2.urlopen(url)
 records = json.load(response)
 
