@@ -226,7 +226,7 @@ elif confirm == 'no' or confirm == 'n':
 ```
 
 # Delete records from a Query API result (requires Query API access)
-Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT * FROM \"My App\" WHERE _status = 'Good'"`
+Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT _record_id FROM \"My App\" WHERE _status = 'Good'"`
 ```py
 import urllib2, json, argparse
 from fulcrum import Fulcrum
