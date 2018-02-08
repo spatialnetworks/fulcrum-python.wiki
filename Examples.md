@@ -225,7 +225,7 @@ elif confirm == 'no' or confirm == 'n':
     print 'No records have been deleted!'
 ```
 
-# Query records to delete (requires Query API access)
+# Delete records from a Query API result (requires Query API access)
 Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT * FROM \"My App\" WHERE _status = 'Good'"`
 ```py
 import urllib2, json, argparse
