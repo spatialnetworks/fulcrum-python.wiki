@@ -154,6 +154,29 @@ elif confirm == 'no' or confirm == 'n':
     print 'No records have been deleted!'
 ```
 
+# Downloading Videos for a Form
+Below is an example of downloading the first 3 videos and tracks for a form. You could change the code below to download all videos and tracks for a form if needed.
+```
+from fulcrum import Fulcrum
+
+api_key = 'your_api_key'
+
+fulcrum = Fulcrum(key=api_key)
+
+videos = fulcrum.videos.search({'page': 1, 'per_page': 3, 'form_id': '4a3f0a6d-c1d3-4805-9aab-7cdd39d58e5f'})
+
+for video in videos['videos']:
+    id = video['access_key']
+
+    media = fulcrum.videos.media(id, 'small')
+    track = fulcrum.videos.track(id, 'geojson')
+
+    with open('{}_small.mp4'.format(id), 'wb') as f:
+        f.write(media)
+
+    with open('{}.geojson'.format(id), 'w') as f:
+          f.write(track)
+```
 # Download all videos for a specified form (with tracks)
 ```py
 import sys, argparse
