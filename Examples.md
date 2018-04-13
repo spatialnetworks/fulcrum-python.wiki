@@ -154,6 +154,42 @@ elif confirm == 'no' or confirm == 'n':
     print 'No records have been deleted!'
 ```
 
+# Create Projects from a CSV file
+```
+import csv, argparse
+from fulcrum import Fulcrum
+from fulcrum.exceptions import NotFoundException
+
+parser = argparse.ArgumentParser(description='This program creates Fulcrum projects from a CSV file.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-f','--file', help='CSV file', required=True)
+args = vars(parser.parse_args())
+
+fulcrum = Fulcrum(key=args['token'])
+f = open(args['file'], 'r')
+projects = csv.reader(f, delimiter=',')
+
+#### CSV format ###
+#name,description
+#Pinellas County,For records in Pinellas County
+
+# Skip the file header in csv
+next(projects, None)
+
+# Loop through rows in csv
+for index, row in enumerate(projects):
+    # build project object
+    project = {
+      "project": {
+        "name": row[0]
+        # "description": row[1]
+      }
+    }
+    # create project
+    fulcrum.projects.create(project)
+    print 'Project ' + row[0] + ' successfully created!'
+```
+
 # Downloading Videos for a Form
 Below is an example of downloading the first 3 videos and tracks for a form. You could change the code below to download all videos and tracks for a form if needed.
 ```
