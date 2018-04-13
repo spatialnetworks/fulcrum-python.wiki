@@ -155,7 +155,7 @@ elif confirm == 'no' or confirm == 'n':
 ```
 
 # Create Projects from a CSV file
-```
+```py
 import csv, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
@@ -192,7 +192,7 @@ for index, row in enumerate(projects):
 
 # Downloading Videos for a Form
 Below is an example of downloading the first 3 videos and tracks for a form. You could change the code below to download all videos and tracks for a form if needed.
-```
+```py
 from fulcrum import Fulcrum
 
 api_key = 'your_api_key'
@@ -364,7 +364,7 @@ elif confirm == 'no' or confirm == 'n':
 
 # Updating a Record to add Repeatables
 Below is an example of fetching an existing record, adding some "repeatable records" to the parent record, and updating the record.
-```
+```py
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 # Import uuid module for generating repeatable IDs
