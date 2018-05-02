@@ -210,23 +210,26 @@ for video in videos['videos']:
     with open('{}_small.mp4'.format(id), 'wb') as f:
         f.write(media)
 
-    with open('{}.geojson'.format(id), 'w') as f:
+    with open('{}.geojson'.format(id), 'wb') as f:
           f.write(track)
 ```
-# Download all videos for a specified form (with tracks)
+# Download videos with GeoJSON tracks and optionally limit by Form ID.
 ```py
+#!/usr/bin/python
 import sys, argparse
 from fulcrum import Fulcrum
 
-parser = argparse.ArgumentParser(description='This program downloads videos and tracks for a specified Fulcrum form.')
+parser = argparse.ArgumentParser(description='This program downloads Fulcrum videos and tracks.')
 parser.add_argument('-t','--token', help='API token', required=True)
-parser.add_argument('-f','--form', help='Form ID', required=True)
+parser.add_argument('-f','--form', help='Form ID', required=False)
 args = vars(parser.parse_args())
 
 fulcrum = Fulcrum(key=args['token'])
-form_id = args['form']
 
-videos = fulcrum.videos.search(url_params={'form_id': form_id})
+if args['form']:
+    videos = fulcrum.videos.search(url_params={'form_id': args['form']})
+else:
+    videos = fulcrum.videos.search()
 
 for (index, item) in enumerate(videos['videos']):
     id = item['access_key']
@@ -237,18 +240,18 @@ for (index, item) in enumerate(videos['videos']):
         with open('{}.mp4'.format(id), 'wb') as f:
             f.write(video)
 
-        print 'Downloaded {}.mp4'.format(id)
+        print('Downloaded {}.mp4'.format(id))
 
         if item['track']:
             track = fulcrum.videos.track(id, 'geojson')
 
-            with open('{}.geojson'.format(id), 'w') as f:
+            with open('{}.geojson'.format(id), 'wb') as f:
                 f.write(track)
 
-            print 'Downloaded {}.geojson'.format(id)
+            print('Downloaded {}.geojson'.format(id))
 
     else:
-        print 'Video ' + id + ' not processed.'
+        print('Video ' + id + ' not processed.')
 ```
 
 # Deletes all of the records associated with a changeset
