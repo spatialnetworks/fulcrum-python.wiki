@@ -215,7 +215,6 @@ for video in videos['videos']:
 ```
 # Download videos with GeoJSON tracks and optionally limit by Form ID.
 ```py
-#!/usr/bin/python
 import sys, argparse
 from fulcrum import Fulcrum
 
@@ -252,6 +251,32 @@ for (index, item) in enumerate(videos['videos']):
 
     else:
         print('Video ' + id + ' not processed.')
+```
+# Download photos and optionally limit by Form ID
+```py
+import sys, argparse
+from fulcrum import Fulcrum
+
+parser = argparse.ArgumentParser(description='This program downloads Fulcrum photos.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-f','--form', help='Form ID', required=False)
+args = vars(parser.parse_args())
+
+fulcrum = Fulcrum(key=args['token'])
+
+if args['form']:
+    photos = fulcrum.photos.search(url_params={'form_id': args['form']})
+else:
+    photos = fulcrum.photos.search()
+
+for (index, item) in enumerate(photos['photos']):
+    id = item['access_key']
+    photo = fulcrum.photos.media(id, 'original')
+
+    with open('{}.jpg'.format(id), 'wb') as f:
+        f.write(photo)
+
+    print('Downloaded {}.jpg'.format(id))
 ```
 
 # Deletes all of the records associated with a changeset
