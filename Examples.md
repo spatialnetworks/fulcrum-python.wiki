@@ -35,7 +35,7 @@ for index, row in enumerate(records):
     }
     # create record
     fulcrum.records.create(record)
-    print 'Record ' + str(index) + ' successfully created!'
+    print('Record ' + str(index) + ' successfully created!')
 ```
 
 # Update records from CSV file
@@ -62,7 +62,7 @@ for row in updates:
     try:
         data = fulcrum.records.find(row[0])
     except NotFoundException:
-        print 'No record found with id ' + row[0]
+        print('No record found with id ' + row[0])
         continue
 
     # update fields with CSV values
@@ -74,7 +74,7 @@ for row in updates:
 
     # send updates back to Fulcrum
     record = fulcrum.records.update(row[0], data)
-    print 'Record ' + row[0] + ' successfully updated!'
+    print('Record ' + row[0] + ' successfully updated!')
 ```
 
 # Delete records based on CSV file
@@ -123,7 +123,7 @@ confirm = raw_input('Are you absolutely sure you want to permenantly delete all 
 if confirm == 'yes' or confirm == 'y':
     deleteRecords()
 elif confirm == 'no' or confirm == 'n':
-    print 'No records have been deleted!'
+    print('No records have been deleted!')
 ```
 
 # Delete all the records in an app
@@ -147,11 +147,11 @@ confirm = raw_input('Are you absolutely sure you want to permenantly delete all 
 
 if confirm == 'yes' or confirm == 'y':
     for record in records['records']:
-        #print record['id']
+        #print(record['id'])
         fulcrum.records.delete(record['id'])
-    print 'Permenantly deleted ' + total_count + ' records!'
+    print('Permenantly deleted ' + total_count + ' records!')
 elif confirm == 'no' or confirm == 'n':
-    print 'No records have been deleted!'
+    print('No records have been deleted!')
 ```
 
 # Create Projects from a CSV file
@@ -187,7 +187,7 @@ for index, row in enumerate(projects):
     }
     # create project
     fulcrum.projects.create(project)
-    print 'Project ' + row[0] + ' successfully created!'
+    print('Project ' + row[0] + ' successfully created!')
 ```
 
 # Downloading Videos for a Form
@@ -304,12 +304,12 @@ confirm = raw_input('Are you absolutely sure you want to permenantly delete all 
 if confirm == 'yes' or confirm == 'y':
     index = 1
     for record in records['records']:
-        print 'Deleting record: ' + record['id'] + '(' + str(index) + '/' + total_count + ')'
+        print('Deleting record: ' + record['id'] + '(' + str(index) + '/' + total_count + ')')
         fulcrum.records.delete(record['id'])
         index += 1
-    print 'Permenantly deleted ' + total_count + ' records in the ' + form_name + ' app from changeset ' + args['changeset'] + '!'
+    print'(Permenantly deleted ' + total_count + ' records in the ' + form_name + ' app from changeset ' + args['changeset'] + '!')
 elif confirm == 'no' or confirm == 'n':
-    print 'No records have been deleted!'
+    print('No records have been deleted!')
 ```
 
 # Delete records from a Query API result (requires Query API access)
@@ -363,7 +363,7 @@ total = len(records['rows'])
 def deleteRepeatables():
 
     for count, row in enumerate(records['rows']):
-        # print row['_record_id']
+        # print(row['_record_id'])
         try:
             record = fulcrum.records.find(row['_record_id'])
 
