@@ -118,7 +118,7 @@ def deleteRecords():
        print('deleted ' + record_id + ' ('+ format(count+1, ',') + '/' + format(total, ',') + ')')
     print('finished!')
 
-confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + format(total, ',') + ' records? (y)es or (n)o: ')
+confirm = input('Are you absolutely sure you want to permanently delete all ' + format(total, ',') + ' records? (y)es or (n)o: ')
 
 if confirm == 'yes' or confirm == 'y':
     deleteRecords()
@@ -143,7 +143,7 @@ form_name = form['form']['name']
 records = fulcrum.records.search(url_params={'form_id': form_id})
 total_count = str(records['total_count'])
 
-confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + total_count + ' records from the ' + form_name + ' app? (y)es or (n)o: ')
+confirm = input('Are you absolutely sure you want to permanently delete all ' + total_count + ' records from the ' + form_name + ' app? (y)es or (n)o: ')
 
 if confirm == 'yes' or confirm == 'y':
     for record in records['records']:
@@ -299,7 +299,7 @@ closed_at = changeset['changeset']['closed_at']
 records = fulcrum.records.search(url_params={'form_id': args['form'], 'changeset_id': args['changeset'], 'per_page': '10000'})
 total_count = str(records['total_count'])
 
-confirm = raw_input('Are you absolutely sure you want to permenantly delete all ' + total_count + ' records in the ' + form_name + ' app, which were changed by ' + closed_by + ' on ' + closed_at + ' by changeset ' + args['changeset'] + '? (y)es or (n)o: ')
+confirm = input('Are you absolutely sure you want to permanently delete all ' + total_count + ' records in the ' + form_name + ' app, which were changed by ' + closed_by + ' on ' + closed_at + ' by changeset ' + args['changeset'] + '? (y)es or (n)o: ')
 
 if confirm == 'yes' or confirm == 'y':
     index = 1
@@ -382,7 +382,7 @@ def deleteRepeatables():
 
     print('finished!')
 
-confirm = raw_input('Are you absolutely sure you want to permenantly delete these ' + format(total, ',') + ' child records from their parent records? (y)es or (n)o: ')
+confirm = input('Are you absolutely sure you want to permanently delete these ' + format(total, ',') + ' child records from their parent records? (y)es or (n)o: ')
 
 if confirm == 'yes' or confirm == 'y':
     deleteRepeatables()
