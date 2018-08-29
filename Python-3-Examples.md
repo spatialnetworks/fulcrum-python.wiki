@@ -315,7 +315,7 @@ elif confirm == 'no' or confirm == 'n':
 # Delete records from a Query API result (requires Query API access)
 Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT _record_id FROM \"My App\" WHERE _status = 'Good'"`
 ```py
-import urllib2, json, argparse
+import requests, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
@@ -325,26 +325,30 @@ parser.add_argument('-q','--query', help='Query', required=True)
 
 args = vars(parser.parse_args())
 fulcrum = Fulcrum(key=args['token'])
-url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+urllib2.quote(args['query'])
-response = urllib2.urlopen(url)
-records = json.load(response)
+url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+args['query']
+req = requests.get(url)
+records = req.json()
+count = str(len(records['rows']))
+confirm = input('Are you absolutely sure you want to permanently delete all ' + count + ' records? (y)es or (n)o: ')
 
-for row in records['rows']:
-    # print row['_record_id']
-    try:
-        fulcrum.records.delete(row['_record_id'])
-    except NotFoundException:
-        print('No record found with id ' + row['_record_id'])
-        continue
-
-    print('record ' + row['_record_id'] + ' successfully deleted!')
+if confirm == 'yes' or confirm == 'y':
+    for row in records['rows']:
+        # print(row['_record_id'])
+        try:
+            fulcrum.records.delete(row['_record_id'])
+        except NotFoundException:
+            print('No record found with id ' + row['_record_id'])
+            continue
+        print('record ' + row['_record_id'] + ' successfully deleted!')
+elif confirm == 'no' or confirm == 'n':
+    print('No records have been deleted!')
 ```
 
 # Delete repeatable child records from a Query API result (requires Query API access)
 Child records are actually just form values and not true records - so this is more of an update than a delete, where we update the repeatable form value to be an empty array of repeatable objects.
 Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT _record_id FROM \"My App/my_repeatable\";"`
-```
-import urllib2, json, argparse
+```py
+import requests, argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
@@ -354,11 +358,9 @@ parser.add_argument('-q','--query', help='Query', required=True)
 
 args = vars(parser.parse_args())
 fulcrum = Fulcrum(key=args['token'])
-url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+urllib2.quote(args['query'])
-response = urllib2.urlopen(url)
-records = json.load(response)
-
-total = len(records['rows'])
+url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+args['query']
+req = requests.get(url)
+records = req.json()
 
 def deleteRepeatables():
 
@@ -370,19 +372,19 @@ def deleteRepeatables():
             # Build an array of repeatable objects
             repeatables = []
 
-            # Replace your repeatable key here, example ['bda4']
-            record['record']['form_values']['bda4'] = repeatables
+            # Replace your repeatable key here, example ['c6c3']
+            record['record']['form_values']['c6c3'] = repeatables
 
             # Update the record
             updated_record = fulcrum.records.update(row['_record_id'], record)
-            print('successfully updated ' + row['_record_id'] + ' (' + format(count + 1, ',') + '/' + format(total, ',') + ')')
+            print('Successfully updated ' + row['_record_id'])
         except NotFoundException:
             print('No record found with id ' + row['_record_id'])
             continue
 
     print('finished!')
 
-confirm = input('Are you absolutely sure you want to permanently delete these ' + format(total, ',') + ' child records from their parent records? (y)es or (n)o: ')
+confirm = input('Are you absolutely sure you want to permanently delete these child records from their parent records? (y)es or (n)o: ')
 
 if confirm == 'yes' or confirm == 'y':
     deleteRepeatables()
