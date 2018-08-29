@@ -434,3 +434,52 @@ record['record']['form_values']['4501'] = repeatables
 updated_record = fulcrum.records.update('a190b99c-be00-4793-a4b0-669fa9773c0c', record)
 print('record successfully updated!')
 ```
+
+# Download records and photos from a Query API result
+This example allows you to query a subset of records from an app, download the resulting records in CSV format, and download all of the photos associated with the returned records.
+```py
+import requests, argparse, csv
+from fulcrum import Fulcrum
+from fulcrum.exceptions import NotFoundException
+
+parser = argparse.ArgumentParser(description='This program downloads records and photos from a Query API result.')
+parser.add_argument('-t','--token', help='API token', required=True)
+parser.add_argument('-q','--query', help='Query', required=True)
+parser.add_argument('-s','--size', help='Photo size (original, thumbnail, large', choices=['original', 'thumbnail', 'large'], default='original')
+parser.add_argument('-n','--name', help='Photo name field')
+
+args = vars(parser.parse_args())
+fulcrum = Fulcrum(key=args['token'])
+url = 'https://api.fulcrumapp.com/api/v2/query/?format=csv&token='+args['token']+'&q='+args['query']
+response = requests.get(url)
+
+def downloadCSV(response):
+  open('records.csv', 'wb').write(response.content)
+  print('Downloaded records.csv')
+
+def downloadPhotos(response):
+  text = response.iter_lines(decode_unicode='utf-8')
+  reader = csv.DictReader(text)
+  for row in reader:
+    if row['_record_id']:
+      try:
+        photos = fulcrum.photos.search(url_params={'record_id': row['_record_id']})
+        for item in photos['photos']:
+          id = item['access_key']
+          photo = fulcrum.photos.media(id, args['size'])
+
+          if args['name'] and row[args['name']]:
+            name = row[args['name']] + '-' + id
+          else:
+            name = id
+          with open('{}.jpg'.format(name), 'wb') as f:
+            f.write(photo)
+
+          print('Downloaded {}.jpg'.format(name))
+      except NotFoundException:
+        print('No photos found for record ' + row[0])
+        continue
+
+downloadCSV(response)
+downloadPhotos(response)
+```
