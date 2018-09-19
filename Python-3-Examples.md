@@ -149,7 +149,7 @@ if confirm == 'yes' or confirm == 'y':
     for record in records['records']:
         #print(record['id'])
         fulcrum.records.delete(record['id'])
-    print('Permenantly deleted ' + total_count + ' records!')
+    print('Permanently deleted ' + total_count + ' records!')
 elif confirm == 'no' or confirm == 'n':
     print('No records have been deleted!')
 ```
@@ -307,7 +307,7 @@ if confirm == 'yes' or confirm == 'y':
         print('Deleting record: ' + record['id'] + '(' + str(index) + '/' + total_count + ')')
         fulcrum.records.delete(record['id'])
         index += 1
-    print'(Permenantly deleted ' + total_count + ' records in the ' + form_name + ' app from changeset ' + args['changeset'] + '!')
+    print'(Permanently deleted ' + total_count + ' records in the ' + form_name + ' app from changeset ' + args['changeset'] + '!')
 elif confirm == 'no' or confirm == 'n':
     print('No records have been deleted!')
 ```
