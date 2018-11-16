@@ -438,7 +438,7 @@ print('record successfully updated!')
 # Download records and photos from a Query API result
 This example allows you to query a subset of records from an app, download the resulting records in CSV format, and download all of the photos associated with the returned records.
 ```py
-import requests, argparse, csv
+import argparse, csv
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
@@ -450,16 +450,16 @@ parser.add_argument('-n','--name', help='Photo name field')
 
 args = vars(parser.parse_args())
 fulcrum = Fulcrum(key=args['token'])
-url = 'https://api.fulcrumapp.com/api/v2/query/?format=csv&token='+args['token']+'&q='+args['query']
-response = requests.get(url)
+response = fulcrum.query(args['query'], 'csv')
 
 def downloadCSV(response):
-  open('records.csv', 'wb').write(response.content)
+  open('records.csv', 'wb').write(response)
   print('Downloaded records.csv')
 
 def downloadPhotos(response):
-  text = response.iter_lines(decode_unicode='utf-8')
-  reader = csv.DictReader(text)
+  csvtext = response.decode('utf8')
+  reader = csv.DictReader(csvtext.split('\n'), delimiter=',')
+  
   for row in reader:
     if row['_record_id']:
       try:
