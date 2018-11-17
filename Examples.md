@@ -315,7 +315,7 @@ elif confirm == 'no' or confirm == 'n':
 # Delete records from a Query API result (requires Query API access)
 Example: `python delete-records.py -t abcdefghijklmnopqrstuvwxyz -q "SELECT _record_id FROM \"My App\" WHERE _status = 'Good'"`
 ```py
-import requests, argparse
+import argparse
 from fulcrum import Fulcrum
 from fulcrum.exceptions import NotFoundException
 
@@ -325,9 +325,7 @@ parser.add_argument('-q','--query', help='Query', required=True)
 
 args = vars(parser.parse_args())
 fulcrum = Fulcrum(key=args['token'])
-url = 'https://api.fulcrumapp.com/api/v2/query/?format=json&token='+args['token']+'&q='+args['query']
-req = requests.get(url)
-records = req.json()
+records = fulcrum.query(args['query'], 'json')
 count = str(len(records['rows']))
 confirm = input('Are you absolutely sure you want to permanently delete all ' + count + ' records? (y)es or (n)o: ')
 
