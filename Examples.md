@@ -481,3 +481,35 @@ def downloadPhotos(response):
 downloadCSV(response)
 downloadPhotos(response)
 ```
+
+# Query and update records
+This example allows you to query a subset of records to update, loop through the results and fetch the record JSON, modify the record, and send updated record back to the server.
+```py
+from fulcrum import Fulcrum
+from datetime import datetime
+
+# authenticate with Fulcrum API token
+fulcrum = Fulcrum('your-token')
+
+def fetchRecord(id):
+  record = fulcrum.records.find(id)
+  modifyRecord(record, id)
+
+def modifyRecord(record, id):
+  # Set the value for the element with a key of '0cb8'
+  record['record']['form_values']['0cb8'] = '5.5'
+  # Set the value for the element with a key of '15ac'
+  record['record']['form_values']['15ac'] = 'Hello world!'
+  updateRecord(record, id)
+
+def updateRecord(record, id):
+  update = fulcrum.records.update(id, record)
+  print(update['record']['id'] + ' has been updated!')
+
+# query records where _server_updated_at timestamp date is equal to today's date
+today = str(datetime.date(datetime.now()))
+sql = 'SELECT _record_id FROM "My App" WHERE FCM_FormatTimestamp(_server_updated_at, \'America/New_York\')::date = \''+today+'\''
+response = fulcrum.query(sql, 'json')
+for record in response['rows']:
+  fetchRecord(record['_record_id'])
+```
